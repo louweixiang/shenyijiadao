@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏥 神医驾到 - 医生成长记</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            width: 100%;
+            max-width: 480px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #868e96;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 8px 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66, #40c057);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .content {
+            padding: 20px;
+            min-height: 420px;
+        }
+        
+        .scene {
+            display: none;
+        }
+        
+        .scene.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .patient-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .patient-avatar {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        
+        .patient-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+        
+        .patient-occupation {
+            font-size: 14px;
+            color: #868e96;
+            margin-bottom: 15px;
+        }
+        
+        .symptom-box {
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 15px;
+            color: #343a40;
+            line-height: 1.6;
+            text-align: left;
+        }
+        
+        .symptom-box::before {
+            content: "💬 ";
+        }
+        
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+        
+        .choice-btn::before {
+            content: attr(data-option);
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 26px;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-emoji {
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .result-desc {
+            font-size: 15px;
+            color: #868e96;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .result-tag {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .tag-perfect { background: #51cf66; color: white; }
+        .tag-good { background: #339af0; color: white; }
+        .tag-funny { background: #fcc419; color: #495057; }
+        .tag-bad { background: #ff6b6b; color: white; }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 30px;
+            font-size: 17px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+        
+        .start-screen {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .start-screen .logo {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+        
+        .start-screen h2 {
+            font-size: 22px;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+        
+        .start-screen p {
+            color: #868e96;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .rank-list {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .rank-list h3 {
+            font-size: 14px;
+            color: #495057;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 13px;
+            color: #868e96;
+        }
+        
+        .rank-item.current {
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        .rank-item .emoji {
+            width: 24px;
+        }
+        
+        .ending-screen {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .ending-title {
+            font-size: 26px;
+            color: #495057;
+            margin-bottom: 15px;
+        }
+        
+        .ending-stats {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .ending-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .ending-stat:last-child {
+            border-bottom: none;
+        }
+        
+        .level-up-box {
+            background: linear-gradient(135deg, #ffd43b 0%, #fab005 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: pulse 1s ease infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .level-up-box .emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        
+        .level-up-box h3 {
+            font-size: 20px;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .level-up-box p {
+            color: #868e96;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 480px) {
+            .game-container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .choice-btn {
+                font-size: 13px;
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🏥 神医驾到</h1>
+            <div class="subtitle">医生成长记 · 从见习到主任</div>
+            <div class="rank-badge" id="rankBadge">📖 医学生</div>
+        </div>
+        
+        <div class="stats" id="statsBar" style="display: none;">
+            <div class="stat">
+                <div class="stat-value" id="patientCount">0</div>
+                <div class="stat-label">已接诊</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="experience">0</div>
+                <div class="stat-label">经验值</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="coins">0</div>
+                <div class="stat-label">诊金</div>
+            </div>
+        </div>
+        
+        <div class="progress-bar" id="progressBar" style="display: none;">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        
+        <div class="content">
+            <!-- 开始界面 -->
+            <div class="scene active" id="startScene">
+                <div class="start-screen">
+                    <div class="logo">👨‍⚕️</div>
+                    <h2>欢迎来到医院</h2>
+                    <p>你是一名刚入学的医学生<br>通过接诊各种奇葩患者积累经验<br>从医学生一路晋升到主任医师！</p>
+                    
+                    <div class="rank-list">
+                        <h3>🏆 晋升路线</h3>
+                        <div class="rank-item current"><span class="emoji">📖</span> 医学生 (Lv.1)</div>
+                        <div class="rank-item"><span class="emoji">🎓</span> 实习生 (Lv.2)</div>
+                        <div class="rank-item"><span class="emoji">📚</span> 规培医生 (Lv.3)</div>
+                        <div class="rank-item"><span class="emoji">🏥</span> 住院医师 (Lv.4)</div>
+                        <div class="rank-item"><span class="emoji">👔</span> 主治医师 (Lv.5)</div>
+                        <div class="rank-item"><span class="emoji">🎓</span> 副主任医师 (Lv.6)</div>
+                        <div class="rank-item"><span class="emoji">👑</span> 主任医师 (Lv.7)</div>
+                        <div class="rank-item"><span class="emoji">🌟</span> 传奇神医 (Lv.8)</div>
+                    </div>
+                    
+                    <button class="action-btn" onclick="startGame()">开始职业生涯</button>
+                </div>
+            </div>
+            
+            <!-- 问诊界面 -->
+            <div class="scene" id="gameScene">
+                <div class="patient-card">
+                    <div class="patient-avatar" id="patientAvatar">👤</div>
+                    <div class="patient-name" id="patientName">患者姓名</div>
+                    <div class="patient-occupation" id="patientJob">职业</div>
+                    <div class="symptom-box" id="patientSymptom">症状描述</div>
+                </div>
+                
+                <div class="choices" id="choicesContainer">
+                    <!-- 选项按钮由JS生成 -->
+                </div>
+            </div>
+            
+            <!-- 结果界面 -->
+            <div class="scene" id="resultScene">
+                <div class="result-box">
+                    <div class="result-emoji" id="resultEmoji">🎉</div>
+                    <div class="result-title" id="resultTitle">结果标题</div>
+                    <div class="result-desc" id="resultDesc">结果描述</div>
+                    <span class="result-tag" id="resultTag">评价</span>
+                </div>
+                <button class="action-btn" onclick="nextPatient()">下一位患者</button>
+            </div>
+            
+            <!-- 升级界面 -->
+            <div class="scene" id="levelUpScene">
+                <div class="level-up-box">
+                    <div class="emoji" id="levelUpEmoji">🎉</div>
+                    <h3 id="levelUpTitle">恭喜晋升！</h3>
+                    <p id="levelUpDesc">你升到了新的等级</p>
+                </div>
+                <button class="action-btn" onclick="continueGame()">继续坐诊</button>
+            </div>
+            
+            <!-- 结局界面 -->
+            <div class="scene" id="endingScene">
+                <div class="ending-screen">
+                    <div class="result-emoji" id="endingEmoji">🏆</div>
+                    <div class="ending-title" id="endingTitle">职业生涯结束</div>
+                    <div class="ending-stats">
+                        <div class="ending-stat">
+                            <span>最终职称</span>
+                            <span id="endingRank">-</span>
+                        </div>
+                        <div class="ending-stat">
+                            <span>接诊患者</span>
+                            <span id="endingPatients">0</span>
+                        </div>
+                        <div class="ending-stat">
+                            <span>总经验值</span>
+                            <span id="endingExp">0</span>
+                        </div>
+                        <div class="ending-stat">
+                            <span>赚取诊金</span>
+                            <span id="endingCoins">0</span>
+                        </div>
+                    </div>
+                    <button class="action-btn" onclick="restartGame()">重新开始</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 医生等级系统
+        const ranks = [
+            { level: 1, name: "医学生", emoji: "📖", expNeeded: 0, salary: 10 },
+            { level: 2, name: "实习生", emoji: "🎓", expNeeded: 100, salary: 20 },
+            { level: 3, name: "规培医生", emoji: "📚", expNeeded: 250, salary: 35 },
+            { level: 4, name: "住院医师", emoji: "🏥", expNeeded: 450, salary: 55 },
+            { level: 5, name: "主治医师", emoji: "👔", expNeeded: 700, salary: 80 },
+            { level: 6, name: "副主任医师", emoji: "🎓", expNeeded: 1000, salary: 120 },
+            { level: 7, name: "主任医师", emoji: "👑", expNeeded: 1400, salary: 170 },
+            { level: 8, name: "传奇神医", emoji: "🌟", expNeeded: 1900, salary: 250 }
+        ];
+
+        // 患者数据库（15个奇葩患者）
+        const patients = [
+            // ===== 基础患者 =====
+            {
+                avatar: "👨‍💻",
+                name: "王小明",
+                job: "程序员",
+                symptom: "医生，我颈肩部肌筋膜疼痛综合征，伴枕神经痛，伏案工作加重。而且我怀疑自己有'代码侵入性思维障碍'——闭眼全是bug！",
+                choices: [
+                    { text: "开具NSAIDs联合肌松剂，建议颈椎MRI排除椎间盘突出，配合物理治疗", type: "good", emoji: "💊", title: "循证医学", desc: "标准治疗方案，患者症状缓解，但眼神依然呆滞。", exp: 15, coin: 50 },
+                    { text: "建议转行做产品经理，从根源上消除病因", type: "funny", emoji: "🔄", title: "病因治疗", desc: "患者愣了三秒，突然泪崩：'你说得对，我这就去改需求文档'", exp: 10, coin: 0 },
+                    { text: "给予扳手一把，嘱其自行'重启颈椎关节'", type: "bad", emoji: "🔧", title: "非法行医", desc: "患者尖叫着逃出诊室，投诉你'态度恶劣且疑似精神异常'", exp: -20, coin: 0 },
+                    { text: "开具'植发处方'，告知这是'代码入侵'的特效解药，同时推荐植发科合作", type: "perfect", emoji: "💇", title: "精准营销", desc: "患者感动得热泪盈眶，当场预约植发，你还拿到了转诊费", exp: 25, coin: 120 }
+                ]
+            },
+            {
+                avatar: "👩‍🎓",
+                name: "李甜甜",
+                job: "医学院学生",
+                symptom: "老师...啊不医生，我明天考病理，但现在一翻开书就发作'习得性嗜睡'，一刷手机就'多巴胺能神经元异常兴奋'，我是不是得了什么罕见病？",
+                choices: [
+                    { text: "建议规律作息，采用番茄工作法，必要时短期使用莫达非尼（需处方）", type: "good", emoji: "📚", title: "标准医嘱", desc: "学生点点头，然后继续刷抖音——医嘱依从性为0", exp: 10, coin: 30 },
+                    { text: "建议将手机壁纸更换为病理切片图，实施'认知行为伪装疗法'", type: "funny", emoji: "📱", title: "创新疗法", desc: "学生试了一周，居然真的多看了几页书！虽然是因为被切片恶心到了", exp: 20, coin: 50 },
+                    { text: "诊断为'懒癌IV期（T4N3M1）'，建议准备退学手续", type: "bad", emoji: "⚰️", title: "误诊误治", desc: "学生当场晕厥，你不得不叫急诊科，被教学主任臭骂一顿", exp: -30, coin: -50 },
+                    { text: "开具'学霸体验卡'（高浓度咖啡因制剂），嘱其'今夜不睡，明天报废'", type: "perfect", emoji: "☕", title: "医学生专属", desc: "学生熬夜复习，虽然挂了一科但觉得你'很懂医学生'，成了你的迷弟", exp: 25, coin: 80 }
+                ]
+            },
+            {
+                avatar: "🧔",
+                name: "张建国",
+                job: "中年科级以上干部",
+                symptom: "医生，我慢性下背痛伴坐骨神经放射痛，久坐加重。而且我开会时总是'发作性意识障碍'，是不是肾虚？听说你们中医科有偏方...",
+                choices: [
+                    { text: "开具补肾中药方剂，配合腰椎牵引，建议完善腰椎MRI", type: "good", emoji: "🌿", title: "中西医结合", desc: "患者满意地离开，虽然其实他只是缺核心肌群锻炼", exp: 12, coin: 60 },
+                    { text: "建议将所有会议改为午睡时间，实施'睡眠剥夺补偿疗法'", type: "funny", emoji: "😴", title: "职场智慧", desc: "患者眼睛一亮，说你是他见过最有临床智慧的医生", exp: 18, coin: 40 },
+                    { text: "开具'工地搬砖一周'处方，嘱其进行'功能性负重康复训练'", type: "perfect", emoji: "🧱", title: "运动处方", desc: "一周后患者回来，腰不酸了，还练出了竖脊肌！要求你给他开健身卡", exp: 30, coin: 120 },
+                    { text: "推荐购买本院特供'神效保健胶囊'（其实就是维生素C）", type: "bad", emoji: "💰", title: "医疗腐败", desc: "患者发现是假药，把你告到医务科，还被纪委约谈", exp: -40, coin: 200 }
+                ]
+            },
+            {
+                avatar: "👵",
+                name: "王淑芬",
+                job: "退休高级教师",
+                symptom: "医生啊，我视物模糊伴眼干涩，颈肩部酸痛，自认为是'数字视疲劳综合征'。可是斗地主太好玩了，戒不掉啊！",
+                choices: [
+                    { text: "建议减少屏幕时间，使用人工泪液，20-20-20法则护眼", type: "good", emoji: "📵", title: "健康宣教", desc: "患者叹气：'可是三缺一啊医生'", exp: 8, coin: 40 },
+                    { text: "教其使用语音输入和系统字体放大功能，实施'适老化改造'", type: "perfect", emoji: "🔊", title: "人文关怀", desc: "患者学会了，还推荐给了整个广场舞队！你成了社区网红医生", exp: 35, coin: 150 },
+                    { text: "建议每日公园太极拳，进行'老年社交替代疗法'", type: "funny", emoji: "☯️", title: "运动处方", desc: "患者去了，结果在公园组织起了'太极斗地主 hybrid'", exp: 20, coin: 60 },
+                    { text: "建议更换为诺基亚1100，实施'数字戒断疗法'", type: "bad", emoji: "📞", title: "倒退疗法", desc: "患者愤怒地说：'那我怎么看短视频！你这是要我的命！'", exp: -10, coin: 20 }
+                ]
+            },
+            {
+                avatar: "🐱",
+                name: "猫奴小美",
+                job: "铲屎官（伴过敏性鼻炎）",
+                symptom: "医生，我常年发作性喷嚏、清水样涕、眼痒，IgE介导的I型超敏反应无疑。但我家主子绝对不能送走！求共存方案！",
+                choices: [
+                    { text: "开具二代抗组胺药联合鼻用糖皮质激素，建议环境控制", type: "good", emoji: "💊", title: "标准治疗", desc: "症状缓解了，但猫毛依然像雪花一样飘落", exp: 10, coin: 50 },
+                    { text: "建议给猫佩戴N95口罩（猫用版），实施'双向防护'", type: "funny", emoji: "😷", title: "创新防护", desc: "猫主子一脸嫌弃，但照片发到小红书火了，你还上了本地新闻", exp: 25, coin: 80 },
+                    { text: "教其学习猫叫，实施'脱敏免疫疗法（以毒攻毒版）'", type: "bad", emoji: "🙀", title: "伪科学", desc: "邻居报警说听到了'非人类惨叫'，物业上门调查", exp: -15, coin: 10 },
+                    { text: "推荐HEPA空气净化器+每日梳毛+卧室隔离，制定'人猫和谐共处方案'", type: "perfect", emoji: "✨", title: "循证医学", desc: "人猫和谐共处，小美成了你的忠实粉丝，还给你送了锦旗", exp: 30, coin: 100 }
+                ]
+            },
+            
+            // ===== 进阶患者 =====
+            {
+                avatar: "👶",
+                name: "熊孩子他妈",
+                job: "焦虑型家长",
+                symptom: "医生！我家孩子每天屏幕时间超过6小时，我怀疑他有'网络成瘾障碍'，视力肯定不行了，怎么劝都不听，我都要得焦虑症了！",
+                choices: [
+                    { text: "建议制定家庭媒体使用规则，采用正向强化策略，必要时转介儿童心理科", type: "good", emoji: "📋", title: "标准方案", desc: "妈妈说试过了，孩子根本不听—— parenting 依从性为0", exp: 10, coin: 40 },
+                    { text: "建议带孩子来诊室，实施'白大褂恐惧威慑疗法'", type: "funny", emoji: "😈", title: "心理战术", desc: "你假装严肃地说了几句'再玩手机眼睛会瞎'，孩子吓得当场放下手机", exp: 20, coin: 60 },
+                    { text: "建议妈妈自己也玩手机，实施'榜样示范疗法（反向）'", type: "bad", emoji: "📱", title: "错误示范", desc: "现在母子俩一起开黑，爸爸崩溃地来找你投诉", exp: -5, coin: 0 },
+                    { text: "设计'用眼积分奖励系统'，将护眼行为游戏化", type: "perfect", emoji: "🎮", title: "行为干预", desc: "孩子为了积分主动保护眼睛，妈妈感动得哭了，给你写了感谢信", exp: 35, coin: 120 }
+                ]
+            },
+            {
+                avatar: "🧙‍♂️",
+                name: "神秘老头",
+                job: "自称'魔法师'",
+                symptom: "医生，我的法杖（指拐杖）最近施法不灵，念咒语也没反应，是不是'魔力枯竭综合征'？你们西医有没有补充魔力的药？",
+                choices: [
+                    { text: "建议转介精神科进行认知功能评估", type: "bad", emoji: "🏥", title: "不识趣", desc: "老头愤怒地挥动拐杖，虽然什么都没发生，但你被投诉态度差", exp: -10, coin: 0 },
+                    { text: "建议检查法杖电池仓，可能是'能量供应模块故障'", type: "funny", emoji: "🔋", title: "现代科技", desc: "老头愣了一下，然后恍然大悟：'原来如此！我这就去买南孚！'", exp: 20, coin: 50 },
+                    { text: "开具维生素B族和辅酶Q10，告知这是'魔力补充剂'", type: "good", emoji: "💊", title: "安慰剂疗法", desc: "老头将信将疑地收下，说会试试，一周后回来说'魔力恢复了'", exp: 15, coin: 40 },
+                    { text: "建议他'重启'一下——睡一觉再说", type: "perfect", emoji: "🔄", title: "万能方案", desc: "老头沉思片刻，说你是真正的智者，还要收你为魔法学徒", exp: 30, coin: 100 }
+                ]
+            },
+            {
+                avatar: "🎮",
+                name: "电竞选手阿强",
+                job: "职业电竞选手",
+                symptom: "医生，我右手腕管综合征发作，示中指麻木，拇指对掌无力。但今晚有S赛决赛，有没有快速恢复方案？打封闭行吗？",
+                choices: [
+                    { text: "建议休息制动，禁止参赛，开具营养神经药物", type: "good", emoji: "🛑", title: "保守建议", desc: "阿强摇摇头，说'电竞没有投降，只有断线重连'", exp: 8, coin: 30 },
+                    { text: "用肌内效贴布将手指缠成'电竞专用手势'", type: "funny", emoji: "🩹", title: "土法", desc: "居然真的撑过了比赛，虽然操作变形被队友喷了", exp: 15, coin: 50 },
+                    { text: "开具大剂量糖皮质激素局部注射", type: "bad", emoji: "💉", title: "危险处方", desc: "阿强赛后手指肿得像香肠，肌腱断裂风险增加，你被电竞俱乐部拉黑", exp: -25, coin: 80 },
+                    { text: "紧急神经松动术+冷敷+指导手指操，承诺赛后系统康复", type: "perfect", emoji: "🧘", title: "运动医学", desc: "阿强恢复神速，邀请你当战队首席医疗官，年薪百万", exp: 40, coin: 200 }
+                ]
+            },
+            {
+                avatar: "🍔",
+                name: "胖哥",
+                job: "外卖骑手",
+                symptom: "医生，我体检发现BMI 32，空腹血糖7.2，甘油三酯4.5，但我是干体力活的，怎么会得这些病？是不是你们查错了？",
+                choices: [
+                    { text: "诊断为代谢综合征，建议生活方式干预，开具二甲双胍", type: "good", emoji: "📊", title: "标准诊疗", desc: "胖哥点点头，但眼神飘忽，显然没听进去", exp: 12, coin: 50 },
+                    { text: "告诉他'你的电动车在替你运动，你在替电动车吃饭'", type: "funny", emoji: "🛵", title: "真相暴击", desc: "胖哥愣了三秒，突然悟了：'原来我每天只运动了右手拇指！'", exp: 20, coin: 30 },
+                    { text: "建议继续大吃大喝，'体力劳动者不会得这些病'", type: "bad", emoji: "🍕", title: "庸医", desc: "三个月后胖哥酮症酸中毒进ICU，家属把你告上法庭", exp: -50, coin: 0 },
+                    { text: "制定'骑手专属健康方案'：等单时做深蹲，爬楼梯不坐电梯", type: "perfect", emoji: "💪", title: "职业定制", desc: "胖哥三个月瘦了10斤，血糖正常了，给你送了一个月外卖表示感谢", exp: 35, coin: 100 }
+                ]
+            },
+            {
+                avatar: "💅",
+                name: "Lisa",
+                job: "网红主播",
+                symptom: "医生，我声音嘶哑三个月了，粉丝说我'烟嗓性感'，但我担心是声带息肉。能不能做手术同时保持性感嗓音？",
+                choices: [
+                    { text: "建议喉镜检查明确诊断，声带息肉需手术，术后需噤声两周", type: "good", emoji: "🔍", title: "循证诊疗", desc: "Lisa听完'噤声两周'脸都绿了：'那我还怎么直播！'", exp: 10, coin: 60 },
+                    { text: "建议转型ASMR主播，'烟嗓'是独特卖点", type: "funny", emoji: "🎙️", title: "职业指导", desc: "Lisa试了一期，评论区炸了：'姐姐的声音好有故事感'", exp: 20, coin: 40 },
+                    { text: "开具抗生素，告诉她'吃点消炎药就好了'", type: "bad", emoji: "💊", title: "敷衍", desc: "三个月后Lisa声带白斑癌变，成为医疗事故典型案例", exp: -40, coin: 30 },
+                    { text: "推荐嗓音治疗师，制定'主播嗓音保护方案'，术后康复训练", type: "perfect", emoji: "🎵", title: "MDT诊疗", desc: "Lisa术后嗓音恢复，还学会了科学发声，粉丝破百万，送你超级火箭", exp: 40, coin: 150 }
+                ]
+            },
+            
+            // ===== 高级患者 =====
+            {
+                avatar: "🧘‍♀️",
+                name: "瑜伽教练小雅",
+                job: "瑜伽教练",
+                symptom: "医生，我下腰时突发腰痛，现在直腿抬高试验阳性，怀疑腰椎间盘突出。但我下周有教练资格认证考试，能不能不做手术？",
+                choices: [
+                    { text: "建议绝对卧床，完善腰椎MRI，必要时神经外科会诊", type: "good", emoji: "🛏️", title: "标准处理", desc: "小雅哭了：'我的职业生涯完了'", exp: 10, coin: 50 },
+                    { text: "教她'冥想止痛法'，告诉她疼痛只是幻觉", type: "funny", emoji: "🧘", title: "以彼之道", desc: "小雅居然真的用冥想撑过了考试，虽然考完后直接进了急诊", exp: 15, coin: 30 },
+                    { text: "开具强效镇痛药，让她'忍痛考试'", type: "bad", emoji: "💉", title: "不负责任", desc: "小雅考试时马尾神经损伤，永久性下肢无力，你执照被吊销", exp: -60, coin: 50 },
+                    { text: "紧急硬膜外阻滞+脱水治疗，制定'快速康复方案'", type: "perfect", emoji: "✨", title: "精准治疗", desc: "小雅三天后症状缓解，顺利考试通过，送你终身免费瑜伽课", exp: 45, coin: 180 }
+                ]
+            },
+            {
+                avatar: "🍺",
+                name: "李总",
+                job: "企业高管",
+                symptom: "医生，我体检发现脂肪肝、高尿酸、高血压三联征，但应酬太多戒不了酒。有没有那种...既能喝酒又不伤身的药？",
+                choices: [
+                    { text: "严肃告知必须戒酒，开具降压药和降尿酸药，定期复查", type: "good", emoji: "🚫", title: "标准医嘱", desc: "李总点点头，然后继续去应酬——医嘱依从性为0", exp: 8, coin: 80 },
+                    { text: "推荐'解酒药'（其实就是维生素B族），告诉他'吃了就能千杯不醉'", type: "bad", emoji: "🍾", title: "虚假宣传", desc: "李总急性胰腺炎进ICU，家属索赔百万", exp: -45, coin: 200 },
+                    { text: "建议改喝红酒，'法国人就是这么养生的'", type: "funny", emoji: "🍷", title: "歪理", desc: "李总欣然接受，虽然红酒也是酒，但他觉得你'很懂行'", exp: 12, coin: 60 },
+                    { text: "制定'高管健康方案'：应酬前吃护胃药，间隙多喝水，次日补充电解质", type: "perfect", emoji: "📋", title: " harm reduction", desc: "李总虽然不能戒酒，但体检指标稳定了，聘请你为公司健康顾问", exp: 35, coin: 250 }
+                ]
+            },
+            {
+                avatar: "🎭",
+                name: "话剧演员老周",
+                job: "话剧演员",
+                symptom: "医生，我上台前总是心悸、手抖、出汗，但一上台就好了。这是'演出焦虑障碍'吗？能不能开点药让我不紧张？",
+                choices: [
+                    { text: "诊断为表演焦虑，建议心理咨询，必要时短期使用β受体阻滞剂", type: "good", emoji: "🎭", title: "标准诊疗", desc: "老周说'心理咨询太贵'，然后继续硬扛", exp: 12, coin: 60 },
+                    { text: "告诉他'紧张说明你在乎，真正的艺术家都紧张'", type: "funny", emoji: "🌟", title: "心灵鸡汤", desc: "老周听完热泪盈眶，说你是他的知音，演出状态更好了", exp: 25, coin: 40 },
+                    { text: "开具大剂量镇静剂，让他'上台前吃两片'", type: "bad", emoji: "💊", title: "危险处方", desc: "老周上台后睡着了，被观众喝倒彩，职业生涯终结", exp: -35, coin: 50 },
+                    { text: "教其'腹式呼吸法'和'正念减压'，制定'演出前仪式'", type: "perfect", emoji: "🧘", title: "非药物干预", desc: "老周掌握了技巧，还写进了自传《演员的自我修养2.0》", exp: 40, coin: 150 }
+                ]
+            },
+            {
+                avatar: "🏃",
+                name: "马拉松爱好者",
+                job: "中年跑者",
+                symptom: "医生，我跑完马拉松后黑尿、肌肉剧痛，CK值5000+，网上说这是横纹肌溶解？但我下周还有比赛，能不能快点好？",
+                choices: [
+                    { text: "立即住院，大量补液碱化尿液，监测肾功能，禁止运动", type: "good", emoji: "🏥", title: "标准处理", desc: "跑者哀求：'那我的配速记录怎么办'", exp: 15, coin: 100 },
+                    { text: "告诉他'黑尿是排毒，说明练到位了'", type: "bad", emoji: "💀", title: "致命错误", desc: "跑者急性肾衰竭，需要终身透析，你上了医疗事故黑名单", exp: -80, coin: 0 },
+                    { text: "建议改跑'半程'，'全马伤身体，半马刚刚好'", type: "funny", emoji: "🏃", title: "妥协方案", desc: "跑者勉强接受，虽然心有不甘，但至少保住了肾", exp: 15, coin: 50 },
+                    { text: "制定'科学训练方案'，教其识别过度训练信号，循序渐进", type: "perfect", emoji: "📊", title: "运动医学", desc: "跑者康复后PB（个人最好成绩）提高了，成了你的义务宣传员", exp: 50, coin: 200 }
+                ]
+            },
+            {
+                avatar: "👨‍🍳",
+                name: "厨师老王",
+                job: "川菜大厨",
+                symptom: "医生，我右手拇指、食指、中指麻木，夜间加重，拿锅铲都费劲。这是腕管综合征吗？但我不能停厨啊，一家老小靠我养！",
+                choices: [
+                    { text: "建议休息制动，夜间支具固定，必要时手术减压", type: "good", emoji: "🛠️", title: "标准方案", desc: "老王苦笑：'停工一天，房租都交不起'", exp: 10, coin: 60 },
+                    { text: "建议改做'左手厨师'，开发新技能", type: "funny", emoji: "👋", title: "创新方案", desc: "老王练了一个月左手，虽然菜切得丑但居然有顾客专门点'左手菜'", exp: 25, coin: 50 },
+                    { text: "开具大剂量激素，让他'先撑着'", type: "bad", emoji: "💉", title: "饮鸩止渴", desc: "老王肌腱断裂，永久性残疾，你面临巨额赔偿", exp: -50, coin: 80 },
+                    { text: "定制'厨师专用支具'，设计'人体工学炒菜姿势'，配合物理治疗", type: "perfect", emoji: "🔧", title: "职业康复", desc: "老王症状缓解，还改良了厨房工具，拿了创新奖", exp: 45, coin: 180 }
+                ]
+            },
+            {
+                avatar: "🎤",
+                name: "K歌之王",
+                job: "退休公务员",
+                symptom: "医生，我高音上不去，低音下不来，中音还发抖。体检说声带小结，但我是我们小区K歌大赛三连冠，这怎么办？",
+                choices: [
+                    { text: "建议噤声休息，声带小结需手术治疗，术后嗓音训练", type: "good", emoji: "🤐", title: "标准方案", desc: "患者崩溃：'不让我唱歌不如让我死！'", exp: 8, coin: 50 },
+                    { text: "建议转型说唱，'不需要高音低音，有节奏就行'", type: "funny", emoji: "🎤", title: "转型建议", desc: "患者试了一曲《本草纲目》，小区大妈们都说'挺带劲'", exp: 20, coin: 30 },
+                    { text: "告诉他'小结自己会好，多唱唱就开了'", type: "bad", emoji: "🎵", title: "错误指导", desc: "患者声带息肉癌变，成为'误诊典型案例'", exp: -40, coin: 20 },
+                    { text: "制定'老年K歌保护方案'：选歌适中，控制时长，科学发声", type: "perfect", emoji: "🎼", title: "个性化方案", desc: "患者不仅保住了嗓子，还拿了市老年K歌大赛冠军，送你锦旗", exp: 40, coin: 150 }
+                ]
+            }
+        ];
+
+        // 游戏状态
+        let gameState = {
+            currentPatient: 0,
+            experience: 0,
+            coins: 0,
+            patientsTreated: 0,
+            currentRank: 0,
+            choices: []
+        };
+
+        // 获取当前等级信息
+        function getCurrentRank() {
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (gameState.experience >= ranks[i].expNeeded) {
+                    return i;
+                }
+            }
+            return 0;
+        }
+
+        // 更新等级显示
+        function updateRankDisplay() {
+            const rank = ranks[gameState.currentRank];
+            document.getElementById('rankBadge').textContent = `${rank.emoji} ${rank.name}`;
+            
+            // 更新进度条
+            const nextRank = ranks[gameState.currentRank + 1];
+            if (nextRank) {
+                const currentBase = rank.expNeeded;
+                const nextBase = nextRank.expNeeded;
+                const progress = ((gameState.experience - currentBase) / (nextBase - currentBase)) * 100;
+                document.getElementById('progressFill').style.width = Math.min(progress, 100) + '%';
+            } else {
+                document.getElementById('progressFill').style.width = '100%';
+            }
+        }
+
+        // 检查升级
+        function checkLevelUp() {
+            const newRank = getCurrentRank();
+            if (newRank > gameState.currentRank) {
+                gameState.currentRank = newRank;
+                const rank = ranks[newRank];
+                document.getElementById('levelUpEmoji').textContent = rank.emoji;
+                document.getElementById('levelUpTitle').textContent = `恭喜晋升为${rank.name}！`;
+                document.getElementById('levelUpDesc').textContent = `诊金提升至${rank.salary}元/人，继续加油！`;
+                return true;
+            }
+            return false;
+        }
+
+        // 开始游戏
+        function startGame() {
+            console.log('startGame called');
+            gameState = {
+                currentPatient: 0,
+                experience: 0,
+                coins: 0,
+                patientsTreated: 0,
+                currentRank: 0,
+                choices: []
+            };
+            
+            const statsBar = document.getElementById('statsBar');
+            const progressBar = document.getElementById('progressBar');
+            
+            if (statsBar) statsBar.style.display = 'flex';
+            if (progressBar) progressBar.style.display = 'block';
+            
+            updateStats();
+            updateRankDisplay();
+            showScene('gameScene');
+            loadPatient();
+        }
+
+        // 更新统计
+        function updateStats() {
+            document.getElementById('patientCount').textContent = gameState.patientsTreated;
+            document.getElementById('experience').textContent = gameState.experience;
+            document.getElementById('coins').textContent = gameState.coins;
+        }
+
+        // 切换场景
+        function showScene(sceneId) {
+            document.querySelectorAll('.scene').forEach(scene => {
+                scene.classList.remove('active');
+            });
+            document.getElementById(sceneId).classList.add('active');
+        }
+
+        // 加载患者
+        function loadPatient() {
+            if (gameState.currentPatient >= patients.length) {
+                showEnding();
+                return;
+            }
+
+            const patient = patients[gameState.currentPatient];
+            document.getElementById('patientAvatar').textContent = patient.avatar;
+            document.getElementById('patientName').textContent = patient.name;
+            document.getElementById('patientJob').textContent = patient.job;
+            document.getElementById('patientSymptom').textContent = patient.symptom;
+
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = '';
+
+            patient.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.setAttribute('data-option', String.fromCharCode(65 + index));
+                btn.textContent = choice.text;
+                btn.onclick = () => makeChoice(index);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        // 做出选择
+        function makeChoice(choiceIndex) {
+            const patient = patients[gameState.currentPatient];
+            const choice = patient.choices[choiceIndex];
+            const rank = ranks[gameState.currentRank];
+
+            gameState.choices.push({
+                patient: patient.name,
+                choice: choice.text,
+                type: choice.type
+            });
+
+            // 经验值和诊金计算
+            const expGain = choice.exp + Math.floor(rank.salary / 10);
+            const coinGain = choice.coin + rank.salary;
+            
+            gameState.experience += expGain;
+            gameState.coins += coinGain;
+            gameState.patientsTreated++;
+
+            // 显示结果
+            document.getElementById('resultEmoji').textContent = choice.emoji;
+            document.getElementById('resultTitle').textContent = choice.title;
+            document.getElementById('resultDesc').textContent = choice.desc + ` (获得${expGain}经验，${coinGain}诊金)`;
+            
+            const tagEl = document.getElementById('resultTag');
+            tagEl.textContent = getTagText(choice.type);
+            tagEl.className = 'result-tag tag-' + choice.type;
+
+            updateStats();
+            updateRankDisplay();
+            showScene('resultScene');
+        }
+
+        // 获取标签文字
+        function getTagText(type) {
+            const tags = {
+                perfect: '神医妙手',
+                good: '循证医学',
+                funny: '创新疗法',
+                bad: '医疗事故'
+            };
+            return tags[type] || type;
+        }
+
+        // 下一位患者
+        function nextPatient() {
+            gameState.currentPatient++;
+            
+            // 检查是否升级
+            if (checkLevelUp()) {
+                showScene('levelUpScene');
+                return;
+            }
+            
+            if (gameState.experience < 0) {
+                showEnding();
+                return;
+            }
+            
+            showScene('gameScene');
+            loadPatient();
+        }
+
+        // 继续游戏（升级后）
+        function continueGame() {
+            if (gameState.currentPatient >= patients.length) {
+                showEnding();
+                return;
+            }
+            showScene('gameScene');
+            loadPatient();
+        }
+
+        // 显示结局
+        function showEnding() {
+            showScene('endingScene');
+            
+            const rank = ranks[gameState.currentRank];
+            document.getElementById('endingRank').textContent = `${rank.emoji} ${rank.name}`;
+            document.getElementById('endingPatients').textContent = gameState.patientsTreated;
+            document.getElementById('endingExp').textContent = gameState.experience;
+            document.getElementById('endingCoins').textContent = gameState.coins;
+
+            let emoji;
+            if (gameState.currentRank >= 7) {
+                emoji = "🌟";
+            } else if (gameState.currentRank >= 6) {
+                emoji = "👑";
+            } else if (gameState.currentRank >= 4) {
+                emoji = "🏥";
+            } else if (gameState.currentRank >= 2) {
+                emoji = "📚";
+            } else {
+                emoji = "📖";
+            }
+            
+            document.getElementById('endingTitle').textContent = gameState.experience >= 0 ? "职业生涯圆满结束" : "职业生涯提前结束";
+            document.getElementById('endingEmoji').textContent = emoji;
+        }
+
+        // 重新开始
+        function restartGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
